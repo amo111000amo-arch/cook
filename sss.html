@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كتاب الوصفات اليمنية الرمضانية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Amiri', serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #8B0000, #A52A2A);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .book-container {
+            width: 90%;
+            max-width: 900px;
+            height: 600px;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+        
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: #fefefe;
+            display: none;
+            overflow: hidden;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .page.active {
+            display: block;
+            z-index: 10;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .page-content {
+            padding: 40px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(to bottom, #fefefe, #f9f9f9);
+            position: relative;
+            overflow-y: auto;
+        }
+        
+        .page-content::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.05"><rect width="100" height="100" fill="none" stroke="brown" stroke-width="2"/></svg>');
+            pointer-events: none;
+        }
+        
+        .page-number {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #8B4513;
+        }
+        
+        .cover {
+            background: linear-gradient(135deg, #8B0000, #A52A2A);
+            color: #FFD700;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 15px solid #8B0000;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .cover h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .cover p {
+            font-size: 1.2rem;
+            max-width: 80%;
+        }
+        
+        .recipe-title {
+            font-size: 2rem;
+            color: #8B0000;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #8B0000;
+            padding-bottom: 10px;
+        }
+        
+        .recipe-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .ingredients, .instructions {
+            margin-bottom: 20px;
+        }
+        
+        .ingredients h3, .instructions h3 {
+            color: #8B0000;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .ingredients ul, .instructions ol {
+            padding-right: 20px;
+            line-height: 1.6;
+        }
+        
+        .ingredients li, .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .navigation {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+        }
+        
+        .nav-btn {
+            background: #8B0000;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .nav-btn:hover {
+            background: #A52A2A;
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .index-page ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .index-page li {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-bottom: 1px dashed #8B0000;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .index-page li:hover {
+            background-color: #f5f5f5;
+            padding-right: 15px;
+        }
+        
+        .closing-page {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .closing-page h2 {
+            color: #8B0000;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+        
+        .closing-page p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 80%;
+        }
+        
+        .page-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(139, 0, 0, 0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .book-container {
+                height: 500px;
+            }
+            
+            .page-content {
+                padding: 20px;
+            }
+            
+            .recipe-title {
+                font-size: 1.5rem;
+            }
+            
+            .cover h1 {
+                font-size: 1.8rem;
+            }
+            
+            .navigation {
+                padding: 0 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="book-container">
+        <div class="book" id="book">
+            <!-- الغلاف الأمامي -->
+            <div class="page cover active" id="cover">
+                <h1>كتاب الوصفات اليمنية الرمضانية</h1>
+                <p>أطباق تقليدية تعبق برائحة التاريخ والتراث</p>
+                <p>اضغط على التالي للبدء</p>
+                <div class="page-number">الغلاف</div>
+            </div>
+            
+            <!-- صفحة الفهرس -->
+            <div class="page" id="page1">
+                <div class="page-content index-page">
+                    <div class="page-indicator">صفحة 1</div>
+                    <h2 class="recipe-title">فهرس الوصفات</h2>
+                    <ul>
+                        <li onclick="goToPage(2)">1. السَّلْتة اليمنية</li>
+                        <li onclick="goToPage(3)">2. المندي</li>
+                        <li onclick="goToPage(4)">3. الحنيذ</li>
+                        <li onclick="goToPage(5)">4. الزربيان العدني</li>
+                        <li onclick="goToPage(6)">5. الشفوت</li>
+                        <li onclick="goToPage(7)">6. بنت الصحن (السَّبايا)</li>
+                        <li onclick="goToPage(8)">7. الفحسة</li>
+                        <li onclick="goToPage(9)">8. العصيدة اليمنية</li>
+                        <li onclick="goToPage(10)">9. المظبي</li>
+                        <li onclick="goToPage(11)">10. الصيادية الحضرمي</li>
+                    </ul>
+                    <div class="page-number">1</div>
+                </div>
+            </div>
+            
+            <!-- صفحات الوصفات -->
+            <div class="page" id="page2">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 2</div>
+                    <h2 class="recipe-title">السَّلْتة اليمنية</h2>
+                    <img src="https://i.postimg.cc/sgzMDHbm/Screenshot-20251128-161621-Gallery.jpg" alt="السَّلْتة اليمنية" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>كوب مرق لحم</li>
+                            <li>ملعقتان سحاوق (طماطم+فلفل+ثوم+كسبرة)</li>
+                            <li>حلبة منقوعة ومخفوقة</li>
+                            <li>خضار مقطعة (كوسة، بطاط، جزر)</li>
+                            <li>ملعقة سمن بلدي</li>
+                            <li>ملعقة فلفل حار حسب الرغبة</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>تُسلق الخضار في المرق حتى تنضج.</li>
+                            <li>في صحن حجري (مدرّج)، اسكب المرق والخضار.</li>
+                            <li>ضف السحاوق فوق السطح.</li>
+                            <li>أضف الحلبة المخفوقة آخر شيء.</li>
+                            <li>سخّن الصحن حتى يغلي ويقدم ساخناً مع الخبز.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">2</div>
+                </div>
+            </div>
+            
+            <div class="page" id="page3">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 3</div>
+                    <h2 class="recipe-title">المندي</h2>
+                    <img src="https://i.postimg.cc/pdNqTvRK/Screenshot-20251128-161338-Google.jpg" alt="المندي" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>دجاجة أو كيلو لحم</li>
+                            <li>3 أكواب أرز بسمتي</li>
+                            <li>ملح، فلفل، هيل، قرنفل، لومي، قرفة</li>
+                            <li>فحم صغير</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>اغسل الأرز وانقعه 20 دقيقة.</li>
+                            <li>تبّل اللحم أو الدجاج بالبهارات والملح.</li>
+                            <li>اطبخه بالبخار في قدر مخصص أو فرن على شبك لمدة ساعة.</li>
+                            <li>اطبخ الأرز بماء اللحم + البهارات.</li>
+                            <li>بعد نضج الأرز، ضع اللحم فوقه.</li>
+                            <li>أشعل الفحم وضعه في قصدير داخل القدر لدقيقة للتدخين.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">3</div>
+                </div>
+            </div>
+            
+            <div class="page" id="page4">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 4</div>
+                    <h2 class="recipe-title">الحنيذ</h2>
+                    <img src="https://i.postimg.cc/wj59f6f7/Screenshot-20251128-161622-Gallery.jpg" alt="الحنيذ" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>1 كيلو لحم</li>
+                            <li>ملح، كمون، فلفل</li>
+                            <li>ورق موز أو ورق سدر إن توفر</li>
+                            <li>حجر ساخن أو فرن</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>تبّل اللحم بالملح والبهارات.</li>
+                            <li>لفّه بورق الموز.</li>
+                            <li>ضعه في قدر فوق حجر أو في فرن بدرجة عالية 180–200 لمدة 2–3 ساعات.</li>
+                            <li>يقدّم مع الأرز أو الخبز.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">4</div>
+                </div>
+            </div>
+            
+            <div class="page" id="page5">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 5</div>
+                    <h2 class="recipe-title">الزربيان العدني</h2>
+                    <img src="https://i.postimg.cc/NGrF8wc1/Screenshot-20251128-161620-Gallery.jpg" alt="الزربيان العدني" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>1 كيلو دجاج أو لحم</li>
+                            <li>3 أكواب أرز</li>
+                            <li>بطاط مقلي</li>
+                            <li>بصل مقلي</li>
+                            <li>بهارات زربيان، زبيب</li>
+                            <li>لبن زبادي</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>حمّر البصل، ثم أضف اللحم/الدجاج والبهارات.</li>
+                            <li>أضف الزبادي والبطاط واتركه ينضج.</li>
+                            <li>اسلق الأرز نصف سلقة.</li>
+                            <li>صفّ طبقات: لحم + أرز + زبيب + بصل مقلي.</li>
+                            <li>اغلق عليه بالبخار 30 دقيقة.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">5</div>
+                </div>
+            </div>
+            
+            <div class="page" id="page6">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 6</div>
+                    <h2 class="recipe-title">الشفوت</h2>
+                    <img src="https://i.postimg.cc/rpt3ngF3/Screenshot-20251128-161614-Gallery.jpg" alt="الشفوت" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>لحوح جاهز</li>
+                            <li>زبادي مخلوط بالماء</li>
+                            <li>حلبة مخفوقة</li>
+                            <li>سحاوق خفيفة</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>رصّ اللحوح في طبق.</li>
+                            <li>اسكب فوقه خليط الزبادي.</li>
+                            <li>أضف الحلبة من الأعلى.</li>
+                            <li>ختاماً ضع نقطة سحاوق.</li>
+                            <li>يوضع بالثلاجة نصف ساعة قبل التقديم.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">6</div>
+                </div>
+            </div>
+            
+            <div class="page" id="page7">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 7</div>
+                    <h2 class="recipe-title">بنت الصحن (السَّبية)</h2>
+                    <img src="https://i.postimg.cc/4NfCfzBY/Screenshot-20251128-161615-Gallery.jpg" alt="بنت الصحن" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>3 أكواب دقيق</li>
+                            <li>بيضة</li>
+                            <li>ملعقة خميرة</li>
+                            <li>كوب ماء</li>
+                            <li>سمن + عسل</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>اعجني الدقيق مع الخميرة والبيض والماء.</li>
+                            <li>اتركيه يختمر.</li>
+                            <li>قسّميه كرات صغيرة وافرديها رقيقة جداً.</li>
+                            <li>رصّي طبقات مع دهن السمن بين كل طبقة.</li>
+                            <li>اخبزيها 20 دقيقة.</li>
+                            <li>اسكبي العسل فور خروجها من الفرن.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">7</div>
+                </div>
+            </div>
+            
+            <div class="page" id="page8">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 8</div>
+                    <h2 class="recipe-title">الفحسة</h2>
+                    <img src="https://i.postimg.cc/8C5Pj24b/Screenshot-20251128-161616-Gallery.jpg.jpg" alt="الفحسة" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>نصف كيلو لحم مفروم أو قطع صغيرة</li>
+                            <li>ثوم، فلفل، كمون</li>
+                            <li>سحاوق</li>
+                            <li>صحن حجري</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>اطبخي اللحم مع الثوم والبهارات حتى يلين.</li>
+                            <li>ضع اللحم في صحن حجري فوق النار.</li>
+                            <li>أضف السحاوق واتركه يغلي بقوة.</li>
+                            <li>قدمه مع الخبز.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">8</div>
+                </div>
+            </div>
+            
+            <div class="page" id="page9">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 9</div>
+                    <h2 class="recipe-title">العصيدة اليمنية</h2>
+                    <img src="https://i.postimg.cc/nrw1tb3s/Screenshot-20251128-161352-Google.jpg" alt="العصيدة اليمنية" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>كوبان دقيق ذرة أو قمح</li>
+                            <li>ماء</li>
+                            <li>ملح</li>
+                            <li>سمن أو مرق</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>اغلي الماء مع قليل ملح.</li>
+                            <li>أضف الدقيق تدريجياً مع التحريك حتى يثخن.</li>
+                            <li>شكّليها بملعقة أو يد مبللة.</li>
+                            <li>تقدم مع المرق أو السمن والعسل.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">9</div>
+                </div>
+            </div>
+            
+            <div class="page" id="page10">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 10</div>
+                    <h2 class="recipe-title">المظبي</h2>
+                    <img src="https://i.postimg.cc/J07TLQmF/Screenshot-20251128-161608-Gallery.jpg" alt="المظبي" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>كيلو لحم</li>
+                            <li>ملح فقط</li>
+                            <li>حجارة مسخّنة أو شواية</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>املح اللحم فقط (هذه طريقة أهل الجبال).</li>
+                            <li>ضع اللحم فوق حجر ساخن أو صاج.</li>
+                            <li>غطّه واتركه 1–2 ساعة حسب العمر.</li>
+                            <li>يقدم مع الملح والفلفل أو الأرز.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">10</div>
+                </div>
+            </div>
+            
+            <div class="page" id="page11">
+                <div class="page-content">
+                    <div class="page-indicator">صفحة 11</div>
+                    <h2 class="recipe-title">الصيادية الحضرمي</h2>
+                    <img src="https://i.postimg.cc/RVsYv2WX/Screenshot-20251128-161610-Gallery.jpg" alt="الصيادية الحضرمي" class="recipe-image">
+                    <div class="ingredients">
+                        <h3>المكونات:</h3>
+                        <ul>
+                            <li>سمك (كنعد/بياض)</li>
+                            <li>أرز</li>
+                            <li>بصل محمر</li>
+                            <li>طماطم + بهارات حضرمية</li>
+                            <li>لومي، كركم</li>
+                        </ul>
+                    </div>
+                    <div class="instructions">
+                        <h3>الطريقة:</h3>
+                        <ol>
+                            <li>اقلي السمك نصف قلية.</li>
+                            <li>حمّر البصل حتى يصبح بني غامق.</li>
+                            <li>أضف الطماطم والبهارات واتركها 10 دقائق.</li>
+                            <li>أضف الماء ثم الأرز.</li>
+                            <li>ضع السمك فوق الأرز واتركه ينضج على بخار خفيف.</li>
+                        </ol>
+                    </div>
+                    <div class="page-number">11</div>
+                </div>
+            </div>
+            
+            <!-- صفحة الختام -->
+            <div class="page" id="page12">
+                <div class="page-content closing-page">
+                    <div class="page-indicator">صفحة 12</div>
+                    <h2>ختاماً</h2>
+                    <p>نتمنى أن تنال هذه الوصفات إعجابكم وتضيف نكهة يمنية أصيلة إلى موائدكم الرمضانية.</p>
+                    <p>كل عام وأنتم بألف خير</p>
+                    <p>وصفات يمنية تعبق برائحة التاريخ والتراث</p>
+                    <div class="page-number">12</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="prevPage()">السابق</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextPage()">التالي</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        const totalPages = 12;
+        const pages = document.querySelectorAll('.page');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        
+        // تهيئة الصفحات
+        function initPages() {
+            // إخفاء جميع الصفحات
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            // إظهار الصفحة الأولى فقط
+            pages[0].classList.add('active');
+            updateButtons();
+        }
+        
+        function updateButtons() {
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage === totalPages - 1;
+        }
+        
+        function nextPage() {
+            if (currentPage < totalPages - 1) {
+                // إخفاء الصفحة الحالية
+                pages[currentPage].classList.remove('active');
+                
+                // الانتقال للصفحة التالية
+                currentPage++;
+                
+                // إظهار الصفحة الجديدة
+                pages[currentPage].classList.add('active');
+                
+                updateButtons();
+            }
+        }
+        
+        function prevPage() {
+            if (currentPage > 0) {
+                // إخفاء الصفحة الحالية
+                pages[currentPage].classList.remove('active');
+                
+                // الانتقال للصفحة السابقة
+                currentPage--;
+                
+                // إظهار الصفحة الجديدة
+                pages[currentPage].classList.add('active');
+                
+                updateButtons();
+            }
+        }
+        
+        function goToPage(pageNum) {
+            // إخفاء الصفحة الحالية
+            pages[currentPage].classList.remove('active');
+            
+            // الانتقال للصفحة المطلوبة
+            currentPage = pageNum;
+            
+            // إظهار الصفحة الجديدة
+            pages[currentPage].classList.add('active');
+            
+            updateButtons();
+        }
+        
+        // إضافة إمكانية التنقل باستخدام لوحة المفاتيح
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight') {
+                prevPage();
+            } else if (event.key === 'ArrowLeft') {
+                nextPage();
+            }
+        });
+        
+        // تهيئة أولية
+        initPages();
+    </script>
+</body>
+</html>
+
